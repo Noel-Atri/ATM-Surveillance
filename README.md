@@ -4,28 +4,28 @@ A real-time, AI-powered surveillance web application designed for ATMs to enhanc
 ## Features
 
 ### 1. Multiple People Detection
-Detects and tracks all individuals inside the ATM booth using **YOLO + BoT-SORT**, ensuring no person goes unnoticed.
+- Detects and tracks all individuals inside the ATM booth using **YOLO + BoT-SORT**, ensuring no person goes unnoticed.
 
 ### 2. Valid Area Detection
-Monitors whether people are inside or outside predefined safe zones using **polygon/ROI validation**.
+- Monitors whether people are inside or outside predefined safe zones using **polygon/ROI validation**.
 
 ### 3. Weapon Detection
-Identifies guns, knives, or suspicious weapons using a **dedicated YOLO model**.
+- Identifies guns, knives, or suspicious weapons using a **dedicated YOLO model**.
 
 ### 4. Fire & Smoke Detection
-Detects early **fire/smoke** events to prevent hazards.
+- Detects early **fire/smoke** events to prevent hazards.
 
 ###  5. Collapse / Fall Detection
-Analyzes **human posture and keypoints** to detect falls, fainting, or collapse events.
+- Analyzes **human posture and keypoints** to detect falls, fainting, or collapse events.
 
 ###  6. Loitering Detection
-Tracks **time spent** in the ATM booth and flags prolonged or suspicious presence.
+- Tracks **time spent** in the ATM booth and flags prolonged or suspicious presence.
 
 ### 7. After-Hours Detection
-Monitors entry into the ATM during **restricted hours** and triggers alerts.
+- Monitors entry into the ATM during **restricted hours** and triggers alerts.
 
 ### 8. Camera Tampering / Cover Detection
-Identifies sudden **darkness, blocked view, or camera occlusion attempts**.
+- Identifies sudden **darkness, blocked view, or camera occlusion attempts**.
 
 ---
 
