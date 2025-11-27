@@ -1,35 +1,35 @@
 # ATM-Surveillance
 A real-time, AI-powered surveillance web application designed for ATMs to enhance security, detect abnormal events, and automate monitoring. This system processes live video streams, runs multiple deep-learning models, and provides instant alerts through a unified Flask-based backend and web interface.
 
-# 🔍 Features
+## Features
 
-## 👥 1. Multiple People Detection
+### 1. Multiple People Detection
 Detects and tracks all individuals inside the ATM booth using **YOLO + BoT-SORT**, ensuring no person goes unnoticed.
 
-## 🟩 2. Valid Area Detection
+### 2. Valid Area Detection
 Monitors whether people are inside or outside predefined safe zones using **polygon/ROI validation**.
 
-## 🔫 3. Weapon Detection
+### 3. Weapon Detection
 Identifies guns, knives, or suspicious weapons using a **dedicated YOLO model**.
 
-## 🔥 4. Fire & Smoke Detection
+### 4. Fire & Smoke Detection
 Detects early **fire/smoke** events to prevent hazards.
 
-## 🧍‍♂️➡️🛑 5. Collapse / Fall Detection
+###  5. Collapse / Fall Detection
 Analyzes **human posture and keypoints** to detect falls, fainting, or collapse events.
 
-## 🚶‍♂️⏳ 6. Loitering Detection
+###  6. Loitering Detection
 Tracks **time spent** in the ATM booth and flags prolonged or suspicious presence.
 
-## 🌙 7. After-Hours Detection
+### 7. After-Hours Detection
 Monitors entry into the ATM during **restricted hours** and triggers alerts.
 
-## 🎥 8. Camera Tampering / Cover Detection
+### 8. Camera Tampering / Cover Detection
 Identifies sudden **darkness, blocked view, or camera occlusion attempts**.
 
 ---
 
-# 🧠 Tech Stack
+## Tech Stack
 
 - **Backend:** Flask, Python  
 - **Models:** YOLOv8/YOLOv9, Pose Estimation (keypoints), BoT-SORT tracking  
@@ -39,7 +39,7 @@ Identifies sudden **darkness, blocked view, or camera occlusion attempts**.
 
 ---
 
-# 📂 What This System Does
+## What This System Does
 
 - Processes **live or uploaded ATM footage**  
 - Runs **multiple detection pipelines** in parallel  
@@ -49,7 +49,7 @@ Identifies sudden **darkness, blocked view, or camera occlusion attempts**.
 
 ---
 
-# 🏦 Use Cases
+## Use Cases
 
 - ATM Security Automation  
 - Real-time Incident Detection  
