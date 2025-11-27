@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATM Security System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        .sidebar {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 5px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-danger:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+        }
+        
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        
+        .video-container {
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            min-height: 480px;
+            width: 100%;
+        }
+        
+        #videoFeed {
+            width: 100%;
+            height: auto;
+            display: block;
+            max-width: 100%;
+        }
+        
+        .canvas-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            cursor: crosshair;
+            pointer-events: auto;
+        }
+        
+        .placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 480px;
+            color: #666;
+            font-size: 1.2em;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .alerts-panel {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .alerts-panel h3 {
+            margin-bottom: 10px;
+            color: #856404;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .alert-item {
+            background: white;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 3px solid #dc3545;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .alert-item.warning {
+            border-left-color: #ffc107;
+        }
+        
+        .alert-item.danger {
+            border-left-color: #dc3545;
+        }
+        
+        .alert-time {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .alert-message {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+        
+        .file-input-label {
+            display: block;
+            padding: 10px;
+            background: #e9ecef;
+            border: 2px dashed #667eea;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-input-label:hover {
+            background: #dee2e6;
+            border-color: #764ba2;
+        }
+        
+        .file-name {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+            text-align: center;
+        }
+        
+        .polygon-controls {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        
+        .polygon-controls button {
+            padding: 8px 15px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .polygon-controls .btn-clear {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .polygon-controls .btn-clear:hover {
+            background: #c82333;
+        }
+        
+        .polygon-controls .btn-complete {
+            background: #28a745;
+            color: white;
+        }
+        
+        .polygon-controls .btn-complete:hover:not(:disabled) {
+            background: #218838;
+        }
+        
+        .polygon-controls .btn-complete:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .status-indicator.active {
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-indicator.inactive {
+            background: #dc3545;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .time-range {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .connection-status {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .connection-status.connected {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .connection-status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>ATM Security System</h1>
+            <p>Real-time AI-Powered Video Surveillance & Anomaly Detection</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="section">
+                    <div class="section-title">Video Source</div>
+                    
+                    <div class="input-group">
+                        <label>Source Type</label>
+                        <select id="sourceType">
+                            <option value="youtube">YouTube Live/Video</option>
+                            <option value="rtsp">RTSP Stream</option>
+                            <option value="file">Local Video File</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group" id="urlInputGroup" style="display:none;">
+                        <label id="urlLabel">URL</label>
+                        <input type="text" id="sourceUrl" placeholder="Enter URL">
+                    </div>
+                    
+                    <div class="input-group" id="fileInputGroup" style="display:none;">
+                        <label>Select Video File</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="videoFile" accept="video/*">
+                            <label for="videoFile" class="file-input-label" id="fileLabel">
+                                 Choose Video File
+                            </label>
+                        </div>
+                        <div class="file-name" id="fileName"></div>
+                    </div>
+                    
+                    <button class="btn btn-primary" id="startBtn">
+                        <span class="status-indicator inactive"></span> Start Stream
+                    </button>
+                    <button class="btn btn-danger" id="stopBtn" disabled>
+                        Stop Stream
+                    </button>
+                    
+                    <div class="connection-status" id="connectionStatus"></div>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">Detection Settings</div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="multiplePersonCheck" checked>
+                        <label>Multiple People Alert</label>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="loiteringCheck" checked>
+                        <label>Loitering Detection</label>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="afterHoursCheck">
+                        <label>After Hours Detection</label>
+                    </div>
+                    
+                    <div id="afterHoursSettings" style="display:none; margin-left:30px;">
+                        <div class="input-group">
+                            <label>After Hours (24h format)</label>
+                            <div class="time-range">
+                                <input type="number" id="afterHoursStart" min="0" max="23" value="22" placeholder="Start">
+                                <input type="number" id="afterHoursEnd" min="0" max="23" value="6" placeholder="End">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="restrictedAreaCheck">
+                        <label>Restricted Area Detection</label>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="weaponCheck" checked>
+                        <label>Weapon Detection</label>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="collapsedCheck" checked>
+                        <label>Person Collapsed Detection</label>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="cameraCoverCheck" checked>
+                        <label>Camera Cover Detection</label>
+                    </div>
+                </div>
+                
+                <div class="section" id="polygonSection" style="display:none;">
+                    <div class="section-title">Restricted Area</div>
+                    <p style="font-size:0.9em; color:#666; margin-bottom:10px;">
+                        Click on the video to mark 4 points for the restricted area polygon.
+                    </p>
+                    <div class="polygon-controls">
+                        <button class="btn-clear" id="clearPolygon">Clear Points</button>
+                        <button class="btn-complete" id="completePolygon" disabled>Complete Area</button>
+                        <p id="polygonStatus" style="margin-top:10px; font-size:0.9em;">
+                            Points: <span id="pointCount">0</span>/4
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <div class="video-wrapper">
+                    <div class="video-container" id="videoContainer">
+                        <div id="placeholder" class="placeholder">
+                            <div>Select a video source and click "Start Stream"</div>
+                        </div>
+                        <img id="videoFeed" style="display:none;" crossorigin="anonymous">
+                        <canvas id="polygonCanvas" class="canvas-overlay" style="display:none;"></canvas>
+                    </div>
+                </div>
+                
+                <div class="alerts-panel" id="alertsPanel" style="display:none;">
+                    <h3>
+                        Security Alerts
+                        <span id="alertCount" style="font-size:0.8em; opacity:0.7;">(0)</span>
+                    </h3>
+                    <div id="alertsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let sessionId = null;
+        let isStreaming = false;
+        let alertInterval = null;
+        let frameInterval = null;
+        let polygonPoints = [];
+        let isDrawingPolygon = false;
+        let videoLoaded = false;
+        let alertCount = 0;
+        
+        const sourceType = document.getElementById('sourceType');
+        const urlInputGroup = document.getElementById('urlInputGroup');
+        const fileInputGroup = document.getElementById('fileInputGroup');
+        const urlLabel = document.getElementById('urlLabel');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const videoFeed = document.getElementById('videoFeed');
+        const placeholder = document.getElementById('placeholder');
+        const afterHoursCheck = document.getElementById('afterHoursCheck');
+        const afterHoursSettings = document.getElementById('afterHoursSettings');
+        const restrictedAreaCheck = document.getElementById('restrictedAreaCheck');
+        const polygonSection = document.getElementById('polygonSection');
+        const polygonCanvas = document.getElementById('polygonCanvas');
+        const ctx = polygonCanvas.getContext('2d');
+        const clearPolygonBtn = document.getElementById('clearPolygon');
+        const completePolygonBtn = document.getElementById('completePolygon');
+        const pointCount = document.getElementById('pointCount');
+        const videoFile = document.getElementById('videoFile');
+        const fileName = document.getElementById('fileName');
+        const connectionStatus = document.getElementById('connectionStatus');
+        
+        // File selection handler
+        videoFile.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                fileName.textContent = this.files[0].name;
+            } else {
+                fileName.textContent = '';
+            }
+        });
+        
+        // Source type change handler
+        sourceType.addEventListener('change', function() {
+            urlInputGroup.style.display = 'none';
+            fileInputGroup.style.display = 'none';
+            fileName.textContent = '';
+            
+            if (this.value === 'youtube') {
+                urlInputGroup.style.display = 'block';
+                urlLabel.textContent = 'YouTube URL';
+            } else if (this.value === 'rtsp') {
+                urlInputGroup.style.display = 'block';
+                urlLabel.textContent = 'RTSP Stream URL';
+            } else if (this.value === 'file') {
+                fileInputGroup.style.display = 'block';
+            }
+        });
+
+        // Real-time config updates
+        ['multiplePersonCheck', 'loiteringCheck', 
+        'weaponCheck', 'collapsedCheck', 'cameraCoverCheck'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('change', () => {
+                    if (sessionId) updateConfig();
+                });
+            }
+        });
+        
+        // After hours toggle
+        afterHoursCheck.addEventListener('change', function() {
+            afterHoursSettings.style.display = this.checked ? 'block' : 'none';
+        });
+        
+        // Restricted area toggle
+        restrictedAreaCheck.addEventListener('change', function() {
+            polygonSection.style.display = this.checked ? 'block' : 'none';
+            if (this.checked && videoLoaded) {
+                polygonCanvas.style.display = 'block';
+                isDrawingPolygon = true;
+            } else {
+                polygonCanvas.style.display = 'none';
+                isDrawingPolygon = false;
+                clearPolygon();
+            }
+        });
+        
+        // Polygon drawing
+        polygonCanvas.addEventListener('click', function(e) {
+            if (!isDrawingPolygon || polygonPoints.length >= 4 || !videoLoaded) return;
+            
+            const rect = polygonCanvas.getBoundingClientRect();
+            const scaleX = polygonCanvas.width / rect.width;
+            const scaleY = polygonCanvas.height / rect.height;
+            
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+            
+            polygonPoints.push([Math.round(x), Math.round(y)]);
+            pointCount.textContent = polygonPoints.length;
+            
+            drawPolygon();
+            
+            if (polygonPoints.length === 4) {
+                completePolygonBtn.disabled = false;
+            }
+        });
+        
+        function drawPolygon() {
+            ctx.clearRect(0, 0, polygonCanvas.width, polygonCanvas.height);
+            
+            if (polygonPoints.length === 0) return;
+            
+            ctx.strokeStyle = '#ffff00';             // Yellow border
+            ctx.fillStyle = 'rgba(255, 255, 0, 0.15)'; // Light yellow transparent fill
+            ctx.lineWidth = 2;                       // Thinner line
+            
+            ctx.beginPath();
+            ctx.moveTo(polygonPoints[0][0], polygonPoints[0][1]);
+            
+            for (let i = 1; i < polygonPoints.length; i++) {
+                ctx.lineTo(polygonPoints[i][0], polygonPoints[i][1]);
+            }
+            
+            if (polygonPoints.length === 4) {
+                ctx.closePath();
+                ctx.fill();
+            }
+            
+            ctx.stroke();
+            
+            // Draw points
+            ctx.fillStyle = '#ff0000';
+            for (let point of polygonPoints) {
+                ctx.beginPath();
+                ctx.arc(point[0], point[1], 6, 0, 2 * Math.PI);
+                ctx.fill();
+            }
+        }
+        
+        function clearPolygon() {
+            polygonPoints = [];
+            pointCount.textContent = '0';
+            completePolygonBtn.disabled = true;
+            ctx.clearRect(0, 0, polygonCanvas.width, polygonCanvas.height);
+        }
+        
+        clearPolygonBtn.addEventListener('click', clearPolygon);
+        
+        completePolygonBtn.addEventListener('click', function() {
+            isDrawingPolygon = false;
+            updateConfig();
+            showStatus('Restricted area configured!', 'connected');
+        });
+
+        // Start stream button handler
+        startBtn.addEventListener('click', async function() {
+            const type = sourceType.value;
+            
+            startBtn.disabled = true;
+            placeholder.innerHTML = '<div class="loading-spinner"></div><div>Initializing stream...</div>';
+            
+            try {
+                let response;
+                
+                if (type === 'file') {
+                    const file = videoFile.files[0];
+                    if (!file) {
+                        alert('Please select a video file');
+                        startBtn.disabled = false;
+                        placeholder.innerHTML = '<div>Select a video source and click "Start Stream"</div>';
+                        return;
+                    }
+                    
+                    const formData = new FormData();
+                    formData.append('video', file);
+                    formData.append('config', JSON.stringify(getConfig()));
+                    
+                    response = await fetch('/upload_video', {
+                        method: 'POST',
+                        body: formData
+                    });
+                } else {
+                    const sourceValue = document.getElementById('sourceUrl').value;
+                    if (!sourceValue) {
+                        alert('Please enter a URL');
+                        startBtn.disabled = false;
+                        placeholder.innerHTML = '<div>Select a video source and click "Start Stream"</div>';
+                        return;
+                    }
+                    
+                    response = await fetch('/start_stream', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            source_type: type,
+                            source_value: sourceValue,
+                            config: getConfig()
+                        })
+                    });
+                }
+                
+                const data = await response.json();
+                if (data.session_id) {
+                    startVideoFeed(data.session_id);
+                } else {
+                    throw new Error(data.error || 'Failed to start stream');
+                }
+            } catch (error) {
+                console.error('Error starting stream:', error);
+                alert('Error starting stream: ' + error.message);
+                startBtn.disabled = false;
+                placeholder.innerHTML = '<div>Select a video source and click "Start Stream"</div>';
+                showStatus('Failed to start stream', 'error');
+            }
+        });
+
+        // Stop stream button handler
+        stopBtn.addEventListener('click', async function() {
+            if (!sessionId) return;
+            
+            try {
+                await fetch(`/stop_stream/${sessionId}`, { method: 'POST' });
+                stopVideoFeed();
+                showStatus('Stream stopped', 'connected');
+            } catch (error) {
+                console.error('Error stopping stream:', error);
+            }
+        });
+        let mjpegInterval = null;
+
+        function startVideoFeed(sid) {
+            sessionId = sid;
+            isStreaming = true;
+            videoLoaded = true;
+
+            // UI updates
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            startBtn.querySelector('.status-indicator').classList.remove('inactive');
+            startBtn.querySelector('.status-indicator').classList.add('active');
+
+            placeholder.style.display = 'none';
+            videoFeed.style.display = 'block';
+            document.getElementById('alertsPanel').style.display = 'block';
+
+            showStatus('Stream connected', 'connected');
+
+            // BASE STREAM URL
+            const streamUrl = `/video_feed/${sessionId}`;
+            console.log('[INFO] Starting video stream from:', streamUrl);
+
+            // Set video initially
+            videoFeed.src = streamUrl;
+
+            // --- IMPORTANT: FORCE MJPEG REFRESH FOR YOUTUBE / RTSP ---
+            if (mjpegInterval) clearInterval(mjpegInterval);
+            mjpegInterval = setInterval(() => {
+                if (isStreaming) {
+                    videoFeed.src = streamUrl + '?t=' + Date.now();  
+                }
+            }, 200);
+            // ----------------------------------------------------------
+
+            // Canvas setup
+            videoFeed.onload = function () {
+                console.log('[INFO] First video frame loaded');
+                resizeCanvas();
+                if (restrictedAreaCheck.checked) {
+                    polygonCanvas.style.display = 'block';
+                    isDrawingPolygon = true;
+                }
+            };
+
+            videoFeed.onerror = function (e) {
+                console.error('[ERROR] Video feed error:', e);
+                showStatus('Video stream error', 'error');
+            };
+
+            videoFeed.addEventListener('loadstart', resizeCanvas);
+            videoFeed.addEventListener('loadeddata', resizeCanvas);
+            videoFeed.addEventListener('loadedmetadata', resizeCanvas);
+
+            window.addEventListener('resize', resizeCanvas);
+
+            // Start alert polling
+            alertInterval = setInterval(fetchAlerts, 1000);
+        }
+        function stopVideoFeed() {
+            isStreaming = false;
+            videoLoaded = false;
+
+            // Stop alert polling
+            if (alertInterval) {
+                clearInterval(alertInterval);
+                alertInterval = null;
+            }
+
+            // Stop MJPEG refresher
+            if (mjpegInterval) {
+                clearInterval(mjpegInterval);
+                mjpegInterval = null;
+            }
+
+            // Reset video element
+            videoFeed.src = '';
+            videoFeed.style.display = 'none';
+
+            // Canvas + UI
+            polygonCanvas.style.display = 'none';
+            placeholder.style.display = 'flex';
+            placeholder.innerHTML = '<div>Select a video source and click "Start Stream"</div>';
+
+            // Buttons
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            startBtn.querySelector('.status-indicator').classList.remove('active');
+            startBtn.querySelector('.status-indicator').classList.add('inactive');
+
+            // Polygon drawing reset
+            isDrawingPolygon = false;
+            clearPolygon();
+
+            sessionId = null;
+
+            console.log('[INFO] Video stream stopped');
+        }
+                
+        function resizeCanvas() {
+            if (!videoFeed || videoFeed.style.display === 'none') return;
+            
+            const rect = videoFeed.getBoundingClientRect();
+            polygonCanvas.width = 640;  // Match backend output
+            polygonCanvas.height = 480; // Match backend output
+            
+            polygonCanvas.style.width = rect.width + 'px';
+            polygonCanvas.style.height = rect.height + 'px';
+            
+            if (polygonPoints.length > 0) {
+                drawPolygon();
+            }
+        }
+
+        async function fetchAlerts() {
+            if (!sessionId) return;
+            
+            try {
+                const response = await fetch(`/get_alerts/${sessionId}`);
+                const data = await response.json();
+                
+                if (data.alerts && data.alerts.length > 0) {
+                    displayAlerts(data.alerts);
+                }
+            } catch (error) {
+                console.error('Error fetching alerts:', error);
+            }
+        }
+        
+        function displayAlerts(alerts) {
+            const alertsList = document.getElementById('alertsList');
+            
+            alerts.forEach(alert => {
+                alertCount++;
+                document.getElementById('alertCount').textContent = `(${alertCount})`;
+                
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert-item danger';
+                
+                const time = new Date(alert.timestamp).toLocaleTimeString();
+                alertDiv.innerHTML = `
+                    <div class="alert-time">${time}</div>
+                    <div class="alert-message">🚨 ${alert.details}</div>
+                `;
+                
+                alertsList.insertBefore(alertDiv, alertsList.firstChild);
+                
+                while (alertsList.children.length > 30) {
+                    alertsList.removeChild(alertsList.lastChild);
+                }
+            });
+        }
+        
+        function getConfig() {
+            const config = {
+                multiple_people_detection: document.getElementById('multiplePersonCheck').checked,
+                loitering_detection: document.getElementById('loiteringCheck').checked,
+                after_hours_enabled: afterHoursCheck.checked,
+                after_hours_start: document.getElementById('afterHoursStart').value,
+                after_hours_end: document.getElementById('afterHoursEnd').value,
+                weapon_detection: document.getElementById('weaponCheck').checked,
+                collapsed_detection: document.getElementById('collapsedCheck').checked,
+                camera_cover_detection: document.getElementById('cameraCoverCheck').checked
+            };
+            
+            if (restrictedAreaCheck.checked && polygonPoints.length === 4) {
+                config.restricted_area = polygonPoints;
+            }
+            
+            return config;
+        }
+        
+        async function updateConfig() {
+            if (!sessionId) return;
+            
+            try {
+                await fetch(`/update_config/${sessionId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(getConfig())
+                });
+            } catch (error) {
+                console.error('Error updating config:', error);
+            }
+        }
+        
+        function showStatus(message, type) {
+            connectionStatus.textContent = message;
+            connectionStatus.className = 'connection-status ' + type;
+            connectionStatus.style.display = 'block';
+            
+            setTimeout(() => {
+                connectionStatus.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
